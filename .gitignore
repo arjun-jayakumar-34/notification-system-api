@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+env/
+
+# Environment variables (sensitive)
+.env
+.envrc
+
+# Database (local)
+db.sqlite3
+
+# Logs
+*.log
+
+# Django generated files
+media/
+staticfiles/
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
