@@ -1,0 +1,1 @@
+NOTIFICATION_TYPES = ["email", "in_app"]

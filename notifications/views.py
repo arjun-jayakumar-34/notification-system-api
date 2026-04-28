@@ -4,6 +4,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 import logging
+from .services import process_notification
 
 logger = logging.getLogger(__name__)
 
@@ -15,30 +16,8 @@ def test_api(request):
     message = data.get("message")
     notification_type = data.get("type")
     try:
-        # Required fields check
-        if not recipient or not message or not notification_type:
-            return Response(
-                {"error": "recipient, message, and type are required"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        # Allowed type check
-        if notification_type not in ["email", "in-app"]:
-            return Response(
-                {"error": "type must be either 'email' or 'in-app'"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        print("=== Notification Triggered ===")
-        if notification_type == "email":
-            print("Simulating EMAIL send...")
-        elif notification_type == "in-app":
-            print("Simulating IN-APP notification...")
-        else:
-            print("Unknown notification type")
-        print(f"Recipient : {recipient}")
-        print(f"Message   : {message}")
-        print("==============================")
+        
+        process_notification(notification_type, recipient, message)
 
         return Response({
             "status": "processed",
@@ -46,6 +25,12 @@ def test_api(request):
             "type": notification_type,
             "timestamp": datetime.now(timezone.utc).isoformat()
         })
+    except ValueError as e:
+        return Response(
+            {"error": str(e)},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
     except Exception as e:
         logger.error(f"Error processing notification: {str(e)}")
 
