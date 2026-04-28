@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 import logging
 from .services import process_notification
+import uuid
 
 logger = logging.getLogger(__name__)
 
@@ -16,18 +17,24 @@ def test_api(request):
     message = data.get("message")
     notification_type = data.get("type")
     try:
-        
+        message_id = str(uuid.uuid4())
         process_notification(notification_type, recipient, message)
 
-        return Response({
-            "status": "processed",
-            "recipient": recipient,
-            "type": notification_type,
+        return Response(
+            {
+            "status": "accepted",
+            "message_id": message_id,
             "timestamp": datetime.now(timezone.utc).isoformat()
-        })
+            },
+            status=status.HTTP_202_ACCEPTED
+        )
     except ValueError as e:
         return Response(
-            {"error": str(e)},
+            {
+            "status": "error",
+            "message": str(e),
+            "timestamp": datetime.now(timezone.utc).isoformat()
+            },
             status=status.HTTP_400_BAD_REQUEST
         )
 
@@ -35,6 +42,10 @@ def test_api(request):
         logger.error(f"Error processing notification: {str(e)}")
 
         return Response(
-            {"error": "Internal server error"},
-            status=500
+            {
+            "status": "error",
+            "message": "Internal server error",
+            "timestamp": datetime.now(timezone.utc).isoformat()
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
